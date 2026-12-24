@@ -1,13 +1,19 @@
 name: Commit Lint
 
-on: [push, pull_request]
+on:
+  push:
+    branches: ["main"]
+  pull_request:
 
 permissions:
   contents: read
 
 jobs:
   commitlint:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
+    env:
+      FROM: ${{ github.event.pull_request.base.sha || github.event.before }}
+      TO: ${{ github.event.pull_request.head.sha || github.event.after }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -15,33 +21,11 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "lts/*"
       - name: Install commitlint
-        run: |
-          npm install conventional-changelog-conventionalcommits
-          npm install commitlint@latest
-          npm install @commitlint/config-conventional@latest
+        run: npm install -D @commitlint/cli@21 @commitlint/config-conventional@21
       - name: Configure commitlint
         run: |
-          echo "export default { extends: ['@commitlint/config-conventional'] };" > commitlint.config.js
-      - name: Validate new commits with commitlint
-        if: github.event_name == 'push'
-        env:
-          BEFORE: ${{ github.event.before }}
-          AFTER: ${{ github.event.after }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          # BEFORE is all zeros for new branches and may be missing after a force push.
-          # In these cases, check all commits that are not on the default branch.
-          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            commits=$(git rev-list "$BEFORE..$AFTER")
-          else
-            commits=$(git rev-list "$AFTER" --not "origin/$DEFAULT_BRANCH")
-          fi
-          for sha in $commits; do
-            git log -1 --pretty=%B $sha | npx commitlint --verbose
-          done
-      - name: Validate PR commits with commitlint
-        if: github.event_name == 'pull_request'
-        run: |
-          npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
+          echo "export default { extends: ['@commitlint/config-conventional'] };" > commitlint.config.mjs
+      - name: Validate commits with commitlint
+        run: npx commitlint --from "$FROM" --to "$TO" --verbose
