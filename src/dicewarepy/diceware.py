@@ -122,18 +122,6 @@ def diceware(n: int = 6, language: str = "en") -> list[str]:
     if n < 1:
         raise ValueError(f"Parameter n must be greater than or equal to 1, but is {n}.")
 
-    if not isinstance(language, str):
-        raise TypeError(
-            f"Parameter language must be a string, but is {type(language)}."
-        )
-
-    language = language.lower()
-
-    if language not in SUPPORTED_LANGUAGES:
-        raise ValueError(
-            f"Language {language} not supported. Supported languages: {', '.join(SUPPORTED_LANGUAGES)}."
-        )
-
     # Retrieve the Diceware word list corresponding to the specified language.
     try:
         diceware_wordlist: Mapping[str, str] = wordlist(language=language)
