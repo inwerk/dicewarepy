@@ -1,11 +1,10 @@
-#!/usr/bin/env python3
 """
 dicewarepy CLI
 
 A command-line tool for generating Diceware passphrases.
 
 Example:
-    python scripts/cli.py -n 8 -l de
+    dicewarepy -n 8 -l de
 
 Options:
     -n, --number    Number of words in the passphrase (default: 6)
@@ -13,20 +12,21 @@ Options:
 """
 
 import argparse
+from collections.abc import Sequence
 
-from dicewarepy import diceware
-
-__author__ = "inwerk"
-__copyright__ = "Copyright 2025, inwerk"
-__credits__ = ["inwerk"]
-__license__ = "MIT"
-__version__ = "1.0.0"
-__maintainer__ = "inwerk"
-__status__ = "Production"
+from .diceware import diceware
 
 
-def main():
-    parser = argparse.ArgumentParser(description="generate a Diceware passphrase")
+def main(argv: Sequence[str] | None = None) -> None:
+    """
+    Entry point of the ``dicewarepy`` command.
+
+    :param argv: the command-line arguments. Defaults to ``sys.argv[1:]``.
+    """
+
+    parser = argparse.ArgumentParser(
+        prog="dicewarepy", description="generate a Diceware passphrase"
+    )
     parser.add_argument(
         "-n",
         "--number",
@@ -46,7 +46,7 @@ def main():
         help="language tag of the wordlist to select from (defaults to `en`)",
     )
 
-    parsed = parser.parse_args()
+    parsed = parser.parse_args(argv)
 
     delimiter = " "
     try:
