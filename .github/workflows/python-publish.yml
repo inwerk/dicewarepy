@@ -12,18 +12,18 @@ permissions:
 
 jobs:
   publish:
-
     runs-on: ubuntu-latest
+    environment: pypi
 
     permissions:
       contents: read
       id-token: write # Required for Trusted Publishing
 
     steps:
-    - uses: actions/checkout@v7
-    - name: Set up uv
-      uses: astral-sh/setup-uv@v7
-    - name: Build package
-      run: uv build
-    - name: Publish package
-      run: uv publish --trusted-publishing always
+      - uses: actions/checkout@v7
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+      - name: Build package
+        run: uv build
+      - name: Publish package
+        run: uv publish --trusted-publishing always
