@@ -1,1 +1,2 @@
+include src/dicewarepy/py.typed
 include src/dicewarepy/wordlists/*.txt
