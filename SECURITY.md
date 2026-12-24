@@ -3,7 +3,8 @@
 ## Supported Versions
 
 | Version | Supported          |
-|---------|--------------------|
+| ------- | ------------------ |
+| 1.2.x   | :white_check_mark: |
 | 1.1.x   | :white_check_mark: |
 | 1.0.x   | :white_check_mark: |
 | < 1.0   | :x:                |
@@ -15,6 +16,7 @@ Please do **not** report security vulnerabilities via public GitHub issues, disc
 Instead, send an email to: `contact[at]inwerk.dev`
 
 Include the following information:
+
 - Description of the vulnerability and steps to reproduce.
 - Software version used.
 - Any other relevant details.
