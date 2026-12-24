@@ -1,21 +1,29 @@
 import itertools
+import os
+import subprocess
+import sys
+from collections.abc import Mapping
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
-from dicewarepy.diceware import wordlist
+from dicewarepy.diceware import _load_wordlist, wordlist
 
 
 @pytest.fixture(autouse=True)
 def clear_wordlist_cache():
-    wordlist.cache_clear()
+    _load_wordlist.cache_clear()
+    yield
+    # Do not leak word lists loaded from mocked files into other tests.
+    _load_wordlist.cache_clear()
 
 
 @pytest.mark.parametrize("language", ["en", "fr", "de", "es"])
 def test_wordlist(language):
-    """The ``wordlist`` function must return a dictionary and its entries must be strings."""
+    """The ``wordlist`` function must return a mapping and its entries must be strings."""
     wordlist_dict = wordlist(language)
-    assert isinstance(wordlist_dict, dict)
+    assert isinstance(wordlist_dict, Mapping)
     for entry in wordlist_dict:
         assert isinstance(entry, str)
 
@@ -64,7 +72,7 @@ def test_wordlist_language_case_insensitive(language: str):
 def test_wordlist_language_not_string(invalid_language: object):
     """The ``wordlist`` function must raise a TypeError when the language is not a string."""
     with pytest.raises(TypeError):
-        wordlist(language=invalid_language)
+        wordlist(language=invalid_language)  # type: ignore
 
 
 def test_wordlist_language_invalid():
@@ -102,3 +110,38 @@ def test_wordlist_cache():
         # Second call to wordlist should use the cache and not read the file again.
         wordlist(language="en")
         mock_files.assert_called_once()  # still only called once
+
+
+def test_wordlist_cache_shared():
+    """Equivalent calls to ``wordlist`` must share the same cache entry."""
+    assert wordlist() is wordlist("en")
+    assert wordlist("en") is wordlist(language="EN")
+
+
+def test_wordlist_read_only():
+    """The cached word list must not be modifiable by callers."""
+    with pytest.raises(TypeError):
+        wordlist()["53434"] = "modified"  # type: ignore
+
+
+def test_wordlist_encoding_independent_of_locale():
+    """The word lists must be read as UTF-8, even if the default encoding is a different one."""
+    env = os.environ | {
+        "LC_ALL": "C",
+        "PYTHONCOERCECLOCALE": "0",
+        "PYTHONPATH": str(Path(__file__).parents[1] / "src"),
+        "PYTHONUTF8": "0",
+    }
+    code = (
+        "from dicewarepy.diceware import wordlist; "
+        "print(ascii('rid\\xedculo' in wordlist('es').values()))"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        check=False,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "True"

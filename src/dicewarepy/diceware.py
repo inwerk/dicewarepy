@@ -1,7 +1,9 @@
 import csv
 import secrets
+from collections.abc import Mapping
 from functools import lru_cache
 from importlib import resources
+from types import MappingProxyType
 
 DICE: list[str] = ["1", "2", "3", "4", "5", "6"]
 DICE_ROLLS_PER_WORD: int = 5
@@ -26,7 +28,8 @@ def dice(n: int = 1) -> str:
     :raises ValueError: if ``n`` is less than 1.
     """
 
-    if not isinstance(n, int):
+    # ``bool`` is a subclass of ``int``, but not a meaningful number.
+    if not isinstance(n, int) or isinstance(n, bool):
         raise TypeError(f"Parameter n must be an integer, but is {type(n)}.")
 
     if n < 1:
@@ -36,13 +39,45 @@ def dice(n: int = 1) -> str:
 
 
 @lru_cache(maxsize=len(SUPPORTED_LANGUAGES))
-def wordlist(language: str = "en") -> dict[str, str]:
+def _load_wordlist(language: str) -> Mapping[str, str]:
     """
-    Read text files containing a Diceware word list and return a dictionary of those words.\n
+    Read and cache the word list file of a supported language.
+
+    :param language: a language tag from ``SUPPORTED_LANGUAGES``.
+    :returns: a read-only mapping, as the cached object is shared between all callers.
+    :raises FileNotFoundError: if the word list file does not exist.
+    :raises RuntimeError: if an error occurs while reading the word list file.
+    """
+
+    ret_wordlist: dict[str, str] = {}
+
+    # Open the word list and index each word by its key.
+    filename = WORDLISTS[language]
+    try:
+        file_path = resources.files("dicewarepy.wordlists").joinpath(filename)
+        with file_path.open("r", encoding="utf-8") as file:
+            reader = csv.DictReader(file, fieldnames=["key", "word"], delimiter="\t")
+            for row in reader:
+                ret_wordlist[row["key"]] = row["word"]
+    except FileNotFoundError as e:
+        raise FileNotFoundError(
+            f"The word list file {filename} does not exist in the package."
+        ) from e
+    except Exception as e:
+        raise RuntimeError(
+            f"An error occurred while reading the word list file {filename}: {e}"
+        ) from e
+
+    return MappingProxyType(ret_wordlist)
+
+
+def wordlist(language: str = "en") -> Mapping[str, str]:
+    """
+    Return a Diceware word list as a read-only mapping of dice rolls to words.\n
     Currently supported languages: ``de``, ``en``, ``es`` and ``fr``.
 
     :param language: the language tag assigned to a specific inbuilt word list.
-    :returns: a Diceware wordlist as dictionary.
+    :returns: a Diceware wordlist as read-only mapping.
     :raises ValueError: if the specified language is not supported.
     :raises TypeError: if ``language`` is not a string.
     :raises FileNotFoundError: if the word list file does not exist.
@@ -61,26 +96,7 @@ def wordlist(language: str = "en") -> dict[str, str]:
             f"Language {language} not supported. Supported languages: {', '.join(SUPPORTED_LANGUAGES)}."
         )
 
-    ret_wordlist: dict[str, str] = {}
-
-    # Open the word list and index each word by its key.
-    filename = WORDLISTS[language]
-    try:
-        file_path = resources.files("dicewarepy.wordlists").joinpath(filename)
-        with file_path.open("r") as file:
-            reader = csv.DictReader(file, fieldnames=["key", "word"], delimiter="\t")
-            for row in reader:
-                ret_wordlist[row["key"]] = row["word"]
-    except FileNotFoundError as e:
-        raise FileNotFoundError(
-            f"The word list file {filename} does not exist in the package."
-        ) from e
-    except Exception as e:
-        raise RuntimeError(
-            f"An error occurred while reading the word list file {filename}: {e}"
-        ) from e
-
-    return ret_wordlist
+    return _load_wordlist(language)
 
 
 def diceware(n: int = 6, language: str = "en") -> list[str]:
@@ -99,7 +115,8 @@ def diceware(n: int = 6, language: str = "en") -> list[str]:
     :raises RuntimeError: if an error occurs while retrieving the word list file.
     """
 
-    if not isinstance(n, int):
+    # ``bool`` is a subclass of ``int``, but not a meaningful number.
+    if not isinstance(n, int) or isinstance(n, bool):
         raise TypeError(f"Parameter n must be an integer, but is {type(n)}.")
 
     if n < 1:
@@ -119,7 +136,7 @@ def diceware(n: int = 6, language: str = "en") -> list[str]:
 
     # Retrieve the Diceware word list corresponding to the specified language.
     try:
-        diceware_wordlist: dict[str, str] = wordlist(language=language)
+        diceware_wordlist: Mapping[str, str] = wordlist(language=language)
     except (FileNotFoundError, RuntimeError) as e:
         raise RuntimeError(
             f"An error occurred while retrieving the word list for language {language}: {e}"

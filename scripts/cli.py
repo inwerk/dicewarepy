@@ -32,7 +32,6 @@ def main():
         "--number",
         dest="number",
         metavar="<number>",
-        nargs="?",
         default=6,
         type=int,
         help="desired number of words in the passphrase (defaults to `6`)",
@@ -42,7 +41,6 @@ def main():
         "--language",
         dest="language",
         metavar="<language tag>",
-        nargs="?",
         default="en",
         type=str,
         help="language tag of the wordlist to select from (defaults to `en`)",
@@ -51,7 +49,10 @@ def main():
     parsed = parser.parse_args()
 
     delimiter = " "
-    words = diceware(parsed.number, parsed.language)
+    try:
+        words = diceware(parsed.number, parsed.language)
+    except ValueError as e:
+        parser.error(str(e))
 
     print(delimiter.join(words))
 

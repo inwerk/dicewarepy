@@ -31,7 +31,7 @@ def test_dice_number_default():
     assert len(dice_results) == 1
 
 
-@pytest.mark.parametrize("invalid_number", [1.5, "one", None])
+@pytest.mark.parametrize("invalid_number", [1.5, "one", None, True])
 def test_dice_number_not_integer(invalid_number: object):
     """The ``dice`` function must raise a ``TypeError`` when the number of dice is not an integer."""
     with pytest.raises(TypeError):

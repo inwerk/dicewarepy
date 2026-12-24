@@ -68,7 +68,7 @@ def test_diceware_length_default():
     assert len(words) == 6
 
 
-@pytest.mark.parametrize("invalid_number", [1.5, "one", None])
+@pytest.mark.parametrize("invalid_number", [1.5, "one", None, True])
 def test_diceware_number_not_integer(invalid_number: object):
     """The ``diceware`` function must raise a ``TypeError`` when the specified number of words is not an integer."""
     with pytest.raises(TypeError):
