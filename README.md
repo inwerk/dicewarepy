@@ -5,8 +5,9 @@ _dicewarepy_ is a minimalist Python library implementing the Diceware method for
 - [About](#about)
 - [Installation](#installation)
 - [Usage](#usage)
-   - [Example](#example)
-   - [Wordlists](#wordlists)
+  - [Example](#example)
+  - [Command line](#command-line)
+  - [Wordlists](#wordlists)
 - [Security](#security)
   - [Entropy](#entropy)
   - [Randomness](#randomness)
@@ -19,6 +20,7 @@ _dicewarepy_ is a minimalist Python library implementing the Diceware method for
 Many scenarios require the manual input and memorization of passwords, such as the master password for a password manager or the encryption password for a device.
 
 Two key considerations emerge in this context:
+
 - The password must be difficult to guess.
 - The password should be easy to remember.
 
@@ -26,6 +28,7 @@ The [Diceware method](https://theworld.com/~reinhold/diceware.html) [(archived)]
 Instead of relying on a hard-to-remember string of characters, which often suffers from a lack of randomness and therefore security when thought up by humans, Diceware uses dice and a special wordlist to generate secure passphrases.
 
 The process for creating a Diceware passphrase can be broken down into the following four steps:
+
 1. A six-sided dice is rolled five times, with the resulting numbers recorded after each roll.
 2. For instance, if the rolls come up with `4-3-6-4-4`, one would look through a Diceware wordlist to find the word corresponding to the number `43644`.
 3. In this case, the word “password” would be identified and written down.
@@ -66,7 +69,7 @@ Returns a list of `n` words selected from a Diceware wordlist specified by `lang
   - The desired number of words to generate.
   - Default: `6`
 - `language`: `str`
-  - The language tag of the wordlist to select from. 
+  - The language tag of the wordlist to select from.
   - Default: `"en"`
 
 ### Example
@@ -109,15 +112,26 @@ print(passphrase)
 
 Output: `dainty swimmable thimble stuffing armrest little`
 
+### Command line
+
+The package also provides a `dicewarepy` command. Use [uv](https://docs.astral.sh/uv/) to run it without installing the package:
+
+```shell
+uvx dicewarepy -n 8 -l de
+```
+
+- `-n`, `--number`: The desired number of words to generate. Default: `6`
+- `-l`, `--language`: The language tag of the wordlist to select from. Default: `en`
+
 ### Wordlists
 
-| Language | Tag  | Wordlist                                                                       | File                                                                                                                                          |
-|----------|------|--------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| English  | `en` | [EFF Large Word List](https://www.eff.org/document/passphrase-wordlists)       | [eff_large_wordlist.txt](https://github.com/inwerk/dicewarepy/blob/main/src/dicewarepy/wordlists/eff_large_wordlist.txt?raw=true)             |
-| French   | `fr` | [French Word List](https://github.com/ArthurPons/diceware-fr-alt)              | [diceware-fr-alt.txt](https://github.com/inwerk/dicewarepy/blob/main/src/dicewarepy/wordlists/diceware-fr-alt.txt?raw=true)                   |
-| German   | `de` | [Mnemonische deutsche Wortliste](https://github.com/dys2p/wordlists-de)        | [de-7776-v1-diceware.txt](https://github.com/inwerk/dicewarepy/blob/main/src/dicewarepy/wordlists/de-7776-v1-diceware.txt?raw=true)           |
-| Spanish  | `es` | [dadoware-bonito-es](https://github.com/mir123/dadoware-bonito-es)             | [DW-es-bonito.txt](https://github.com/inwerk/dicewarepy/blob/main/src/dicewarepy/wordlists/DW-es-bonito.txt?raw=true)                         |
-| ...      | ...  | ...                                                                            | ...                                                                                                                                           |
+| Language | Tag  | Wordlist                                                                 | File                                                                                                                                |
+| -------- | ---- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| English  | `en` | [EFF Large Word List](https://www.eff.org/document/passphrase-wordlists) | [eff_large_wordlist.txt](https://github.com/inwerk/dicewarepy/blob/main/src/dicewarepy/wordlists/eff_large_wordlist.txt?raw=true)   |
+| French   | `fr` | [French Word List](https://github.com/ArthurPons/diceware-fr-alt)        | [diceware-fr-alt.txt](https://github.com/inwerk/dicewarepy/blob/main/src/dicewarepy/wordlists/diceware-fr-alt.txt?raw=true)         |
+| German   | `de` | [Mnemonische deutsche Wortliste](https://github.com/dys2p/wordlists-de)  | [de-7776-v1-diceware.txt](https://github.com/inwerk/dicewarepy/blob/main/src/dicewarepy/wordlists/de-7776-v1-diceware.txt?raw=true) |
+| Spanish  | `es` | [dadoware-bonito-es](https://github.com/mir123/dadoware-bonito-es)       | [DW-es-bonito.txt](https://github.com/inwerk/dicewarepy/blob/main/src/dicewarepy/wordlists/DW-es-bonito.txt?raw=true)               |
+| ...      | ...  | ...                                                                      | ...                                                                                                                                 |
 
 > [!NOTE]
 > The Spanish wordlist contains some words that differ only in accents or capitalization (e.g. `ano` and `año`), as well as one entry with a space (`tal vez`). Type the words exactly as shown, since omitting accents or capitalization slightly reduces the entropy.
@@ -139,16 +153,16 @@ The entropy is determined by taking the base-2 logarithm of the number of possib
 
 As shown in the following table, each word in the passphrase contributes an additional $12.925$ bits of entropy. Given the time required to guess the correct combination, it is recommended to use Diceware passphrases that consist of at least 6 words.
 
-| Words | Possible Passphrases | Entropy  | Time to guess*                    |
-|-------|----------------------|----------|-----------------------------------|
-| $1$   | $7,776$              | $12.925$ | $\lt 1 \textrm{ second}$          |
-| $2$   | $\approx 6.04e^7$    | $25.85$  | $\lt 1 \textrm{ second}$          |
-| $3$   | $\approx 4.7e^{11}$  | $38.774$ | $\lt 1 \textrm{ second}$          |
-| $4$   | $\approx 3.65e^{15}$ | $51.7$   | $\approx 30 \text{ minutes}$      |
-| $5$   | $\approx 2.84e^{19}$ | $64.62$  | $\approx 165 \text{ days}$        |
-| $6$   | $\approx 2.21e^{23}$ | $77.55$  | $\approx 3,505 \text{ years}$     |
-| $7$   | $\approx 1.71e^{27}$ | $90.47$  | $\approx 27,256 \text{ millenia}$ |
-| $8$   | $\approx 1.33e^{31}$ | $103.4$  | ...                               |
+| Words | Possible Passphrases          | Entropy  | Time to guess*                     |
+| ----- | ----------------------------- | -------- | ---------------------------------- |
+| $1$   | $7,776$                       | $12.925$ | $\lt 1 \textrm{ second}$           |
+| $2$   | $\approx 6.04 \times 10^7$    | $25.85$  | $\lt 1 \textrm{ second}$           |
+| $3$   | $\approx 4.7 \times 10^{11}$  | $38.774$ | $\lt 1 \textrm{ second}$           |
+| $4$   | $\approx 3.65 \times 10^{15}$ | $51.7$   | $\approx 30 \text{ minutes}$       |
+| $5$   | $\approx 2.84 \times 10^{19}$ | $64.62$  | $\approx 165 \text{ days}$         |
+| $6$   | $\approx 2.21 \times 10^{23}$ | $77.55$  | $\approx 3,505 \text{ years}$      |
+| $7$   | $\approx 1.71 \times 10^{27}$ | $90.47$  | $\approx 27,256 \text{ millennia}$ |
+| $8$   | $\approx 1.33 \times 10^{31}$ | $103.4$  | ...                                |
 
 *_Assuming an average of attempting 50% of possible combinations to successfully guess the correct passphrase, and considering an adversary capable of making one trillion (1,000,000,000,000) guesses per second._
 
@@ -178,6 +192,7 @@ uv sync
 ```
 
 ### Tools
+
 This project uses the following development tools:
 
 Linting and code formatting with [ruff](https://github.com/astral-sh/ruff)...
@@ -200,6 +215,7 @@ uv run pytest
 ```
 
 ## Credits
+
 - [Diceware](https://theworld.com/~reinhold/diceware.html) [(archived)](https://web.archive.org/web/20240913072907/https://theworld.com/~reinhold/diceware.html) by Arnold G. Reinhold
 - [EFF Large Word List](https://www.eff.org/document/passphrase-wordlists) by Electronic Frontier Foundation
 - [French Word List](https://github.com/ArthurPons/diceware-fr-alt) by Arthur Pons
