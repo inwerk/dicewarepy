@@ -119,6 +119,9 @@ Output: `dainty swimmable thimble stuffing armrest little`
 | Spanish  | `es` | [dadoware-bonito-es](https://github.com/mir123/dadoware-bonito-es)             | [DW-es-bonito.txt](https://github.com/inwerk/dicewarepy/blob/main/src/dicewarepy/wordlists/DW-es-bonito.txt?raw=true)                         |
 | ...      | ...  | ...                                                                            | ...                                                                                                                                           |
 
+> [!NOTE]
+> The Spanish wordlist contains some words that differ only in accents or capitalization (e.g. `ano` and `año`), as well as one entry with a space (`tal vez`). Type the words exactly as shown, since omitting accents or capitalization slightly reduces the entropy.
+
 ## Security
 
 > [!NOTE]
