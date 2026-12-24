@@ -5,10 +5,20 @@ description = "Minimalist Python library implementing the Diceware method for ge
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
-authors = [
-    {name = "inwerk"}
+authors = [{ name = "inwerk" }]
+keywords = [
+    "dicewarepy",
+    "diceware",
+    "dice",
+    "die",
+    "wordlist",
+    "wordlists",
+    "passphrase",
+    "passphrases",
+    "password",
+    "passwords",
+    "security",
 ]
-keywords = ["dicewarepy", "diceware", "dice", "die", "wordlist", "wordlists", "passphrase", "passphrases", "password", "passwords", "security"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Education",
@@ -18,9 +28,10 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Utilities",
     "Topic :: Security",
-    "Topic :: Security :: Cryptography"
+    "Topic :: Security :: Cryptography",
 ]
 
 [project.urls]
@@ -29,12 +40,7 @@ classifiers = [
 "Bug Tracker" = "https://github.com/inwerk/dicewarepy/issues"
 
 [dependency-groups]
-dev = [
-    "pytest>=8.4.2",
-    "pytest-cov>=7.0.0",
-    "ruff>=0.14.1",
-    "ty>=0.0.1a23",
-]
+dev = ["pytest>=8.4.2", "pytest-cov>=7.0.0", "ruff>=0.14.1", "ty>=0.0.1a23"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
