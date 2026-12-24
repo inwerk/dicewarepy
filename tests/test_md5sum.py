@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 import pytest
@@ -30,6 +31,9 @@ def test_md5sum_file_not_found():
         md5sum(file_path)
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="chmod cannot revoke read permissions on Windows"
+)
 def test_md5sum_runtime_error(tmp_path):
     """The ``md5sum`` function must raise a ``RuntimeError`` if an error occurs while reading the file."""
     file_path = tmp_path / "test_file.txt"

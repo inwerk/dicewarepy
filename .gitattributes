@@ -1,0 +1,2 @@
+# The checksums of the word lists depend on LF line endings.
+src/dicewarepy/wordlists/*.txt text eol=lf
